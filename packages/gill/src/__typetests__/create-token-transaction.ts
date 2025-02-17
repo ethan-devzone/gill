@@ -7,10 +7,11 @@ import type {
 } from "@solana/transaction-messages";
 import { signTransactionMessageWithSigners } from "@solana/signers";
 
-import { GetCreateTokenInstructionsArgs, getCreateTokenTransaction } from "../programs";
+import { GetCreateTokenInstructionsArgs, buildCreateTokenTransaction } from "../programs";
 
-// [DESCRIBE] getCreateTokenTransaction
+// [DESCRIBE] buildCreateTokenTransaction
 async () => {
+  const mint = null as unknown as KeyPairSigner;
   const signer = null as unknown as KeyPairSigner;
   const latestBlockhash =
     null as unknown as TransactionMessageWithBlockhashLifetime["lifetimeConstraint"];
@@ -18,20 +19,23 @@ async () => {
 
   // Legacy transaction
   {
-    (await getCreateTokenTransaction({
+    (await buildCreateTokenTransaction({
       payer: signer,
+      mint,
       metadata,
     })) satisfies BaseTransactionMessage<"legacy">;
 
-    (await getCreateTokenTransaction({
-      version: "legacy",
+    (await buildCreateTokenTransaction({
       payer: signer,
+      version: "legacy",
+      mint,
       metadata,
     })) satisfies BaseTransactionMessage<"legacy">;
 
-    const txNotSignable = (await getCreateTokenTransaction({
-      version: "legacy",
+    const txNotSignable = (await buildCreateTokenTransaction({
       payer: signer,
+      version: "legacy",
+      mint,
       metadata,
       // @ts-expect-error Should not have a Lifetime
     })) satisfies TransactionMessageWithBlockhashLifetime;
@@ -39,9 +43,10 @@ async () => {
     // @ts-expect-error Should not be a signable transaction
     signTransactionMessageWithSigners(txNotSignable);
 
-    const txSignable = (await getCreateTokenTransaction({
-      version: "legacy",
+    const txSignable = (await buildCreateTokenTransaction({
       payer: signer,
+      version: "legacy",
+      mint,
       metadata,
       latestBlockhash,
     })) satisfies BaseTransactionMessage<"legacy"> & TransactionMessageWithBlockhashLifetime;
@@ -52,15 +57,17 @@ async () => {
 
   // Version 0 transaction
   {
-    (await getCreateTokenTransaction({
-      version: 0,
+    (await buildCreateTokenTransaction({
       payer: signer,
+      version: 0,
+      mint,
       metadata,
     })) satisfies BaseTransactionMessage<0>;
 
-    const txNotSignable = (await getCreateTokenTransaction({
-      version: 0,
+    const txNotSignable = (await buildCreateTokenTransaction({
       payer: signer,
+      version: 0,
+      mint,
       metadata,
       // @ts-expect-error Should not have a Lifetime
     })) satisfies TransactionMessageWithBlockhashLifetime;
@@ -68,9 +75,10 @@ async () => {
     // @ts-expect-error Should not be a signable transaction
     signTransactionMessageWithSigners(txNotSignable);
 
-    const txSignable = (await getCreateTokenTransaction({
-      version: 0,
+    const txSignable = (await buildCreateTokenTransaction({
       payer: signer,
+      version: 0,
+      mint,
       metadata,
       latestBlockhash,
     })) satisfies BaseTransactionMessage<0> & TransactionMessageWithBlockhashLifetime;
