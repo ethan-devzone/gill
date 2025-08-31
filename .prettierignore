@@ -1,3 +1,6 @@
+node_modules
+pnpm-lock.yaml
+
 LICENSE
 .changeset/
 .github/PULL_REQUEST_TEMPLATE.md
@@ -8,5 +11,12 @@ doc/
 lib/
 kit/
 
-pnpm-lock.yaml
-pnpm-workspace.yaml
+.docs
+.turbo
+.next
+.vercel
+
+**/generated/
+**/generated/**
+generated/
+generated/**
